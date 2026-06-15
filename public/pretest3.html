@@ -5,6 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>แบบทดสอบ Python: print()</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBkRS0JyVqO8l4scTBAnB93D3B7BeAAE9w",
+            authDomain: "scorestudent-f18c5.firebaseapp.com",
+            databaseURL: "https://scorestudent-f18c5-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "scorestudent-f18c5",
+            storageBucket: "scorestudent-f18c5.firebasestorage.app",
+            messagingSenderId: "55893928684",
+            appId: "1:55893928684:web:fcee9b42d6b8b87df853c9"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.saveScore = async (studentId, studentName, score) => {
+            try {
+                // บันทึกข้อมูลแยกตามรหัสประจำตัวนักเรียน
+                await setDoc(doc(db, 'test_scores', studentId), {
+                    studentId: studentId,
+                    name: studentName,
+                    pretest: score,
+                    timestamp: new Date()
+                }, { merge: true });
+                console.log("Score saved successfully");
+            } catch (e) {
+                console.error("Error saving score: ", e);
+                alert("บันทึกคะแนนไม่สำเร็จ กรุณาลองใหม่");
+            }
+        };
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap');
         body { font-family: 'Kanit', sans-serif; }
@@ -27,7 +60,6 @@
                 <button onclick="startQuiz()" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200 font-semibold">เริ่มทำแบบทดสอบ</button>
             </div>
         </div>
-
         <!-- Quiz Section -->
         <div id="quiz-section" class="hidden">
             <div class="flex justify-between items-center mb-6">
@@ -42,7 +74,6 @@
                 <button id="next-btn" onclick="nextQuestion()" class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition hidden">ถัดไป</button>
             </div>
         </div>
-
         <!-- Result Section -->
         <div id="result-section" class="hidden text-center">
             <h2 class="text-3xl font-bold mb-4 text-green-600">สรุปผลคะแนน</h2>
@@ -55,7 +86,6 @@
             <button onclick="location.reload()" class="bg-gray-500 text-white px-6 py-2 rounded-md hover:bg-gray-600 transition">ทำอีกครั้ง</button>
         </div>
     </div>
-
     <script>
         const questions = [
             { q: "คำสั่งใดใช้สำหรับแสดงผลทางหน้าจอใน Python?", o: ["print()", "echo()", "cout()", "printf()"], a: 0 },
@@ -148,10 +178,14 @@
         function showResult() {
             document.getElementById('quiz-section').classList.add('hidden');
             document.getElementById('result-section').classList.remove('hidden');
-            document.getElementById('res-name').innerText = `นักเรียน: ${document.getElementById('student-name').value}`;
-            document.getElementById('res-id').innerText = `รหัส: ${document.getElementById('student-id').value}`;
+            const name = document.getElementById('student-name').value;
+            const id = document.getElementById('student-id').value;
+            document.getElementById('res-name').innerText = `นักเรียน: ${name}`;
+            document.getElementById('res-id').innerText = `รหัส: ${id}`;
             document.getElementById('res-score').innerText = `${score} / 20`;
             document.getElementById('res-percent').innerText = `คิดเป็น ${(score/20*100).toFixed(2)}%`;
+            
+            window.saveScore(id, name, score);
         }
     </script>
 </body>
